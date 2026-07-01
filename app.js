@@ -177,6 +177,7 @@
       dominantStyleDesc: document.getElementById('dominant-style-desc'),
       btnSpeak: document.getElementById('btn-speak'),
       tipsList: document.getElementById('tips-list'),
+      btnInstall: document.getElementById('btn-install'),
       
       legendItems: document.querySelectorAll('.legend-item')
     };
@@ -986,6 +987,7 @@
 
   // --- Initializer Event Attachments ---
   function setupEventListeners() {
+    setupInstallPrompt();
     if (dom.themeSelect) dom.themeSelect.addEventListener('change', handleThemeChange);
     if (dom.langSelect) dom.langSelect.addEventListener('change', handleLanguageChange);
     if (dom.modeToggle) dom.modeToggle.addEventListener('click', handleModeToggle);
@@ -1085,6 +1087,58 @@
     }
   }
 
+  // --- Service Worker & PWA Install Prompt ---
+  let deferredPrompt = null;
+
+  function registerServiceWorker() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('[Service Worker] Registered successfully:', reg.scope))
+          .catch(err => console.error('[Service Worker] Registration failed:', err));
+      });
+    }
+  }
+
+  function setupInstallPrompt() {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      // Prevent the mini-infobar from appearing on mobile
+      e.preventDefault();
+      // Stash the event so it can be triggered later
+      deferredPrompt = e;
+      // Update UI notify the user they can install the PWA
+      if (dom.btnInstall) {
+        dom.btnInstall.style.display = 'flex';
+      }
+    });
+
+    if (dom.btnInstall) {
+      dom.btnInstall.addEventListener('click', () => {
+        if (!deferredPrompt) return;
+        // Show the install prompt
+        deferredPrompt.prompt();
+        // Wait for the user to respond to the prompt
+        deferredPrompt.userChoice.then((choiceResult) => {
+          if (choiceResult.outcome === 'accepted') {
+            console.log('[PWA] User accepted the install prompt');
+          } else {
+            console.log('[PWA] User dismissed the install prompt');
+          }
+          deferredPrompt = null;
+          dom.btnInstall.style.display = 'none';
+        });
+      });
+    }
+
+    window.addEventListener('appinstalled', () => {
+      console.log('[PWA] VAK Assessment was installed successfully');
+      deferredPrompt = null;
+      if (dom.btnInstall) {
+        dom.btnInstall.style.display = 'none';
+      }
+    });
+  }
+
   // --- App Entry Point ---
   document.addEventListener('DOMContentLoaded', () => {
     cacheDom();
@@ -1093,5 +1147,6 @@
     applyLanguage();
     setupEventListeners();
     renderSplashButtons();
+    registerServiceWorker();
   });
 })();

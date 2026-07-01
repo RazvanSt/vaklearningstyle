@@ -24,6 +24,7 @@ This is a pure client-side web application built using vanilla HTML5, CSS3, and 
   - Three hand-crafted color palettes: **Warm Nature**, **Ocean Breeze**, and **Lavender Mist**.
 - **Listen (Text-to-Speech)**: Integrated speech synthesis allows auditory learners to listen to questions and options.
 - **Tie Resolution**: Handles tied scores gracefully by presenting combined profiles (e.g., Visual-Auditory, Visual-Kinaesthetic, Auditory-Kinaesthetic, or Tri-modal) with tailored tips.
+- **Progressive Web App (PWA)**: Fully installable on mobile and desktop devices. Offers offline support using service worker caching for seamless access without network connectivity.
 - **Print Optimization**: A custom print stylesheet formats your final results into a professional, printable personal learning style dashboard.
 
 ---
@@ -36,6 +37,10 @@ This is a pure client-side web application built using vanilla HTML5, CSS3, and 
 ├── app.js             # Core application logic, state, and SVG rendering
 ├── questions.js       # The 30 VAK questionnaire questions
 ├── translations.js    # Localization dictionaries for EN, RO, and FR
+├── manifest.json      # Web application manifest for PWA installation
+├── sw.js              # Service Worker managing offline asset caching
+├── icon-192.png       # PWA app icon (192x192)
+├── icon-512.png       # PWA app icon (512x512)
 └── LICENSE            # GNU General Public License v3
 ```
 
